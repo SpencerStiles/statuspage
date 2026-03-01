@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String   @default("")
+  url         String   @default("")
+  status      String   @default("operational") // operational, degraded, partial_outage, major_outage, maintenance
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  incidents IncidentService[]
+
+  @@index([slug])
+  @@index([status])
+}
+
+model Incident {
+  id        String   @id @default(cuid())
+  title     String
+  status    String   @default("investigating") // investigating, identified, monitoring, resolved
+  impact    String   @default("minor") // none, minor, major, critical
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  resolvedAt DateTime?
+
+  services IncidentService[]
+  updates  IncidentUpdate[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model IncidentService {
+  id         String @id @default(cuid())
+  incidentId String
+  serviceId  String
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  service  Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([incidentId, serviceId])
+  @@index([incidentId])
+  @@index([serviceId])
+}
+
+model IncidentUpdate {
+  id         String   @id @default(cuid())
+  incidentId String
+  status     String
+  body       String
+  createdAt  DateTime @default(now())
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId])
+  @@index([createdAt])
+}
