@@ -2,6 +2,7 @@
 
 import { prisma } from './db';
 import { revalidatePath } from 'next/cache';
+import { logger } from './logger';
 
 // ──────────────────────────────────────────────
 // Services
@@ -50,7 +51,7 @@ export async function createService(data: { name: string; description?: string; 
     revalidatePath('/');
     return service;
   } catch (err) {
-    console.error('[createService]', err);
+    logger.error('Failed in createService', { error: err instanceof Error ? err.message : 'Unknown error' });
     throw new Error(err instanceof Error ? err.message : 'Operation failed');
   }
 }
@@ -59,7 +60,7 @@ export async function listServices() {
   try {
     return prisma.service.findMany({ orderBy: { sortOrder: 'asc' } });
   } catch (err) {
-    console.error('[listServices]', err);
+    logger.error('Failed in listServices', { error: err instanceof Error ? err.message : 'Unknown error' });
     throw new Error(err instanceof Error ? err.message : 'Operation failed');
   }
 }
@@ -81,7 +82,7 @@ export async function getService(slug: string) {
       },
     });
   } catch (err) {
-    console.error('[getService]', err);
+    logger.error('Failed in getService', { error: err instanceof Error ? err.message : 'Unknown error' });
     throw new Error(err instanceof Error ? err.message : 'Operation failed');
   }
 }
@@ -91,7 +92,7 @@ export async function updateServiceStatus(slug: string, status: string) {
     await prisma.service.update({ where: { slug }, data: { status } });
     revalidatePath('/');
   } catch (err) {
-    console.error('[updateServiceStatus]', err);
+    logger.error('Failed in updateServiceStatus', { error: err instanceof Error ? err.message : 'Unknown error' });
     throw new Error(err instanceof Error ? err.message : 'Operation failed');
   }
 }
@@ -153,7 +154,7 @@ export async function createIncident(data: {
     revalidatePath('/');
     return incident;
   } catch (err) {
-    console.error('[createIncident]', err);
+    logger.error('Failed in createIncident', { error: err instanceof Error ? err.message : 'Unknown error' });
     throw new Error(err instanceof Error ? err.message : 'Operation failed');
   }
 }
@@ -168,7 +169,7 @@ export async function getIncident(id: string) {
       },
     });
   } catch (err) {
-    console.error('[getIncident]', err);
+    logger.error('Failed in getIncident', { error: err instanceof Error ? err.message : 'Unknown error' });
     throw new Error(err instanceof Error ? err.message : 'Operation failed');
   }
 }
@@ -184,7 +185,7 @@ export async function listIncidents() {
       take: 50,
     });
   } catch (err) {
-    console.error('[listIncidents]', err);
+    logger.error('Failed in listIncidents', { error: err instanceof Error ? err.message : 'Unknown error' });
     throw new Error(err instanceof Error ? err.message : 'Operation failed');
   }
 }
@@ -261,7 +262,7 @@ export async function addIncidentUpdate(data: {
 
     revalidatePath('/');
   } catch (err) {
-    console.error('[addIncidentUpdate]', err);
+    logger.error('Failed in addIncidentUpdate', { error: err instanceof Error ? err.message : 'Unknown error' });
     throw new Error(err instanceof Error ? err.message : 'Operation failed');
   }
 }
@@ -281,7 +282,7 @@ export async function getStats() {
 
     return { serviceCount, totalIncidents, activeIncidents, resolvedIncidents };
   } catch (err) {
-    console.error('[getStats]', err);
+    logger.error('Failed in getStats', { error: err instanceof Error ? err.message : 'Unknown error' });
     throw new Error(err instanceof Error ? err.message : 'Operation failed');
   }
 }

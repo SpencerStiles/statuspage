@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logger } from '@/lib/logger';
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
     });
     return response;
   } catch (err) {
-    console.error('[POST /api/admin/auth]', err);
+    logger.error('Failed to handle POST /api/admin/auth', { error: err instanceof Error ? err.message : 'Unknown error' });
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Operation failed' },
       { status: 500 },

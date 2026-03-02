@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[**Live Demo →**](https://status.spencerstiles.dev)
+[**Live Demo →**](https://status.spencerstiles.com)
 
 ## Quick Start
 

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logger } from '@/lib/logger';
 
 export async function POST() {
   try {
@@ -13,7 +14,7 @@ export async function POST() {
     });
     return response;
   } catch (err) {
-    console.error('[POST /api/admin/logout]', err);
+    logger.error('Failed to handle POST /api/admin/logout', { error: err instanceof Error ? err.message : 'Unknown error' });
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Operation failed' },
       { status: 500 },
